@@ -1,0 +1,34 @@
+name: Freelo Chess PWA checks
+on:
+  push:
+    paths:
+      - 'static/**'
+      - 'backend/main.py'
+      - 'tests/v2/12-pwa-contract.test.cjs'
+      - 'scripts/pwa-api-smoke.py'
+      - '.github/workflows/freelo-pwa.yml'
+  pull_request:
+    paths:
+      - 'static/**'
+      - 'backend/main.py'
+      - 'tests/v2/12-pwa-contract.test.cjs'
+      - 'scripts/pwa-api-smoke.py'
+      - '.github/workflows/freelo-pwa.yml'
+
+jobs:
+  pwa-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify manifest, icon dimensions, and offline policy
+        run: node --test tests/v2/12-pwa-contract.test.cjs
+      - name: Install FastAPI route smoke-test dependencies
+        run: python -m pip install fastapi uvicorn httpx python-chess==1.999
+      - name: Verify FastAPI PWA endpoints
+        run: python scripts/pwa-api-smoke.py
