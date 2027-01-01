@@ -23,6 +23,10 @@ def main() -> None:
             "/icons/icon-192.png": "image/png",
             "/icons/icon-512.png": "image/png",
             "/icons/apple-touch-icon.png": "image/png",
+            "/icons/icon-maskable-512.png": "image/png",
+            "/icons/freelo-mark.svg": "image/svg+xml",
+            "/icons/favicon-32.png": "image/png",
+            "/favicon.ico": "image/x-icon",
         }
         for url, content_type in routes.items():
             resp = client.get(url)
