@@ -1,6 +1,6 @@
 # Freelo Chess — mobile PWA (phase 1)
 
-**Status:** PWA install foundation implemented in the `feat/freelo-chess-pwa` branch. Hosting and final branded icon integration are **not** complete. The normal website remains available.
+**Status:** PWA install foundation implemented in the `feat/freelo-chess-pwa` branch. Hosting is **not** complete. Branded icon source and browser wiring are integrated. The normal website remains available.
 
 ## What works in this slice
 
@@ -12,19 +12,30 @@
 - Explicit FastAPI endpoints and `/icons` static serving preserve all existing frontend routes.
 - Existing Stockfish analysis remains on the **server**. There is no local Android Stockfish engine in this version.
 
-### Temporary icons — replace before public release
+### Freelo Chess identity and icon assets
 
-The two selected designs were shared visually in the conversation, but **the original PNG/SVG source bytes were not available to the code workspace**. For reliable install testing, this PR includes **temporary dark “FC” monogram placeholders**. They are **not** reproductions of the chosen designs.
+The exact user-approved knight-and-magnifying-glass artwork lives in `static/icons/freelo-mark.svg`. Browser tabs use an SVG favicon plus 32px PNG fallback, and the root `/favicon.ico` route serves a Windows-compatible ICO. Both desktop and mobile headers show this mark instead of the old chess glyph.
 
-When the exact original images are available as downloadable source files, replace the temporary files (without changing the manifest URLs):
+Installable icon assets are generated from that source SVG by `scripts/build-pwa-icons.py`. These files are checked into the feature branch (so the deployed site **does not require** image conversion at runtime):
 
-| File | Required dimensions | Purpose |
+| Asset | Size | Usage |
 | --- | --- | --- |
-| `static/icons/icon-192.png` | 192 × 192 | Chromium install icon |
-| `static/icons/icon-512.png` | 512 × 512 | Chromium high-resolution and maskable icon |
-| `static/icons/apple-touch-icon.png` | 180 × 180 | Apple home-screen icon |
+| `icon-192.png` | 192 × 192 | PWA install |
+| `icon-512.png` | 512 × 512 | PWA install |
+| `icon-maskable-512.png` | 512 × 512 | Android safe-area maskable |
+| `apple-touch-icon.png` | 180 × 180 | iOS install |
+| `favicon-32.png` | 32 × 32 | Browser tab fallback |
+| `favicon.ico` | Windows multi-size | Edge and older browser favicon |
+| `freelo-mark.svg` | vector | Source of truth / browser favicon / header |
 
-For maskable rendering, keep essential artwork within the center **80%-diameter circle** of the full-bleed icon. Validate the result in Chrome DevTools → Application → Manifest. Before a public release, confirm image provenance and redistribution rights.
+To regenerate the image assets locally (only necessary when changing the SVG):
+
+```powershell
+python -m pip install Pillow CairoSVG
+python scripts/build-pwa-icons.py
+```
+
+**Microsoft Edge is supported:** open the app over `http://127.0.0.1:8000` on the development PC, refresh with Ctrl+Shift+R, and use the **... → Apps → Install this site as an app** menu. Check `edge://apps` if a previously installed version shows an outdated icon. Uninstall and reinstall a local test app if Windows has retained the old placeholder; your website/game data is not deleted from Git by doing so.
 
 ## Run locally on Windows
 
