@@ -652,6 +652,14 @@ async def serve_index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+@app.get("/favicon.ico")
+async def serve_favicon():
+    return FileResponse(
+        STATIC_DIR / "icons" / "favicon.ico",
+        media_type="image/x-icon",
+    )
+
+
 @app.get("/manifest.webmanifest")
 async def serve_pwa_manifest():
     return FileResponse(
