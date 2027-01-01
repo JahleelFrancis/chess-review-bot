@@ -190,6 +190,20 @@ button,
   min-width: 0;
 }
 
+.topbarTitleIcon,
+.phoneLogoIcon {
+  display: block;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 6px;
+}
+
+.topbarTitleIcon {
+  margin-right: 8px;
+}
+
 #topbarTitle {
   font-size: 1.08rem;
   font-weight: 800;
@@ -1847,8 +1861,8 @@ button,
   }
 
   .phoneLogoIcon {
-    font-size: 1.25rem;
-    line-height: 1;
+    width: 24px;
+    height: 24px;
   }
 
   body.view-analysis[data-tab="moves"] #coachBubble {
