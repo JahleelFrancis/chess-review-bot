@@ -75,7 +75,7 @@ test('Offline page discloses that engine analysis requires connectivity', () => 
   assert.match(page, /Freelo Chess/);
   assert.match(page, /internet connection/);
   assert.match(page, /Stockfish server/);
-  assert.match(page, /not stored offline/);
+  assert.match(page, /No chess history or analysis is stored offline/);
 });
 
 test('Service worker registers only on eligible secure origins', () => {
