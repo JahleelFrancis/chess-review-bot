@@ -1,8 +1,16 @@
-# Chess Review Bot ♟️
+# Freelo Chess ♟️
 
-A locally run chess game-review web app that imports public [Chess.com](https://www.chess.com/) games and analyzes them with [Stockfish](https://stockfishchess.org/). Browse your game history, step through positions, examine move-quality estimates, and explore tactical ideas on an interactive board.
+**Freelo Chess** (formerly *Chess Review Bot*) is a locally run, independent chess game-review web app that imports public [Chess.com](https://www.chess.com/) games and analyzes them with [Stockfish](https://stockfishchess.org/). Browse your game history, step through positions, examine move-quality estimates, and explore tactical ideas on an interactive board.
 
 > **Status: active development.** This is an independent project, not an official Chess.com product. Move classifications, accuracy, estimated game ratings, and generated explanations are approximations—not verified replicas of Chess.com's Game Review.
+
+## Installable mobile app (online-first PWA)
+
+Freelo Chess now has an **installable PWA foundation**. The same website remains available on desktop and mobile; a future HTTPS deployment will enable install-to-home-screen on phones. Analysis still runs on the FastAPI/Stockfish backend, so an internet connection and reachable server are required.
+
+The install icons, browser favicon, and header logo now use the user's approved knight-and-magnifying-glass design, generated from `static/icons/freelo-mark.svg`. Microsoft Edge can install the local development PWA using **… → Apps → Install this site as an app**. A real HTTPS deployment is still needed to install it on a phone; there is no mobile-native APK or Play Store listing yet.
+
+See [the mobile PWA plan and test instructions](docs/PWA_MOBILE.md).
 
 ## Features
 
