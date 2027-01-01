@@ -1,0 +1,38 @@
+name: Build Freelo Chess branded icons
+on:
+  push:
+    branches:
+      - feat/freelo-chess-pwa
+    paths:
+      - 'static/icons/freelo-mark.svg'
+      - 'scripts/build-pwa-icons.py'
+      - '.github/workflows/freelo-icon-build.yml'
+jobs:
+  generate-brand-icons:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/freelo-chess-pwa
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install image rendering libraries
+        run: python -m pip install Pillow CairoSVG
+      - name: Generate PNG and ICO images from exact approved SVG
+        run: python scripts/build-pwa-icons.py
+      - name: Commit generated icons onto PWA feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add static/icons/icon-192.png static/icons/icon-512.png \
+            static/icons/icon-maskable-512.png static/icons/apple-touch-icon.png \
+            static/icons/favicon-32.png static/icons/favicon.ico
+          if git diff --cached --quiet; then
+            echo "No icon changes."
+          else
+            git commit -m "assets(pwa): render approved Freelo Chess icon PNGs"
+            git push origin HEAD:feat/freelo-chess-pwa
+          fi
