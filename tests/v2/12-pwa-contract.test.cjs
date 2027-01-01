@@ -21,12 +21,24 @@ test('Freelo Chess manifest has scoped standalone launch and correctly sized ico
     const icon = manifest.icons.find(i => i.sizes === `${size}x${size}`);
     assert(icon, `Missing required ${size}x${size} install icon`);
     assert.equal(icon.type, 'image/png');
+    assert.equal(icon.purpose, 'any');
     assert(icon.src.startsWith('/icons/'));
     const bytes = fs.readFileSync(path.join(root, 'static', icon.src.slice(1)));
     assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', 'PNG signature');
     assert.equal(bytes.readUInt32BE(16), size, 'icon width');
     assert.equal(bytes.readUInt32BE(20), size, 'icon height');
   }
+});
+
+test('Android maskable icon is a dedicated valid 512px PNG', () => {
+  const manifest = JSON.parse(read('static/manifest.webmanifest'));
+  const icon = manifest.icons.find(i => i.purpose === 'maskable');
+  assert(icon, 'Missing maskable variant');
+  assert.equal(icon.src, '/icons/icon-maskable-512.png');
+  const bytes = fs.readFileSync(path.join(root, 'static', icon.src.slice(1)));
+  assert.equal(bytes.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  assert.equal(bytes.readUInt32BE(16), 512);
+  assert.equal(bytes.readUInt32BE(20), 512);
 });
 
 test('Apple install icon is a valid 180px PNG', () => {
@@ -41,6 +53,10 @@ test('Website retains normal routes and advertises Freelo Chess installability',
   assert.match(html, /<title>Freelo Chess<\/title>/);
   assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/);
   assert.match(html, /rel="apple-touch-icon" href="\/icons\/apple-touch-icon\.png"/);
+  assert.match(html, /rel="icon" type="image\/svg\+xml" href="\/icons\/freelo-mark\.svg"/);
+  assert.match(html, /rel="shortcut icon" href="\/favicon\.ico"/);
+  assert.match(html, /class="topbarTitleIcon" src="\/icons\/freelo-mark\.svg"/);
+  assert.match(html, /class="phoneLogoIcon" src="\/icons\/freelo-mark\.svg"/);
   assert.match(html, /src="\/pwa\.js"/);
   assert.match(html, /src="\/app\.js"/);
   assert.match(html, /src="\/ui\.js/);
@@ -48,7 +64,7 @@ test('Website retains normal routes and advertises Freelo Chess installability',
 
 test('Backend declares routes before catch-all and mounts PNG icons', () => {
   const python = read('backend/main.py');
-  for (const route of ['/manifest.webmanifest', '/sw.js', '/offline.html', '/pwa.js']) {
+  for (const route of ['/manifest.webmanifest', '/sw.js', '/offline.html', '/pwa.js', '/favicon.ico']) {
     assert(python.includes(`@app.get("${route}")`), `Missing ${route} route`);
     assert(python.indexOf(`@app.get("${route}")`) < python.indexOf('@app.get("/{full_path:path}")'));
   }
@@ -85,4 +101,13 @@ test('Service worker registers only on eligible secure origins', () => {
   assert.match(reg, /location\.hostname !== 'localhost'/);
   assert.match(reg, /location\.hostname !== '127\.0\.0\.1'/);
   assert.match(reg, /register\('\/sw\.js', \{scope: '\/'\}\)/);
+});
+
+test('Brand logo SVG is the original user-selected artwork', () => {
+  const source = read('static/icons/freelo-mark.svg');
+  assert.match(source, /viewBox="0 0 512 512"/);
+  assert.match(source, /#4f8cff/);
+  assert.match(source, /<clipPath/);
+  assert.match(source, /<svg/);
+  assert.match(read('scripts/build-pwa-icons.py'), /freelo-mark\.svg/);
 });
