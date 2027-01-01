@@ -7,6 +7,9 @@ on:
       - 'static/icons/freelo-mark.svg'
       - 'scripts/build-pwa-icons.py'
       - '.github/workflows/freelo-icon-build.yml'
+concurrency:
+  group: freelo-icon-build
+  cancel-in-progress: true
 jobs:
   generate-brand-icons:
     runs-on: ubuntu-latest
@@ -34,5 +37,7 @@ jobs:
             echo "No icon changes."
           else
             git commit -m "assets(pwa): render approved Freelo Chess icon PNGs"
+            git fetch origin feat/freelo-chess-pwa
+            git rebase FETCH_HEAD
             git push origin HEAD:feat/freelo-chess-pwa
           fi
