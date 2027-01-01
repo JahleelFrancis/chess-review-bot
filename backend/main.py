@@ -38,6 +38,7 @@ CHESSCOM_HEADERS = {
 
 app.mount("/vendor", StaticFiles(directory=STATIC_DIR / "vendor"), name="vendor")
 app.mount("/img", StaticFiles(directory=STATIC_DIR / "img"), name="img")
+app.mount("/icons", StaticFiles(directory=STATIC_DIR / "icons"), name="icons")
 
 
 class PGNData(BaseModel):
@@ -649,6 +650,40 @@ async def get_opening_data(fen: str):
 @app.get("/")
 async def serve_index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/manifest.webmanifest")
+async def serve_pwa_manifest():
+    return FileResponse(
+        STATIC_DIR / "manifest.webmanifest",
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@app.get("/sw.js")
+async def serve_service_worker():
+    return FileResponse(
+        STATIC_DIR / "sw.js",
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@app.get("/offline.html")
+async def serve_offline_page():
+    return FileResponse(
+        STATIC_DIR / "offline.html",
+        media_type="text/html",
+    )
+
+
+@app.get("/pwa.js")
+async def serve_pwa_registration():
+    return FileResponse(
+        STATIC_DIR / "pwa.js",
+        media_type="application/javascript",
+    )
 
 
 @app.get("/styles.css")
